@@ -15,6 +15,8 @@ import com.akshaykadam.pixelboard.patches.shared.bytecodePatch
 import com.android.tools.smali.dexlib2.AccessFlags
 
 private const val SOFT_KEY_VIEW = "Lcom/google/android/libraries/inputmethod/widgets/SoftKeyView;"
+private const val SOFT_KEYBOARD_VIEW = "Lcom/google/android/libraries/inputmethod/widgets/SoftKeyboardView;"
+private const val ACCESS_POINTS_BAR = "Lcom/google/android/libraries/inputmethod/accesspoint/widget/AccessPointsBar;"
 private const val BASIC_POPUP_VIEW = "Lcom/google/android/libraries/inputmethod/popup/BasicPopupView;"
 
 private val basicPopupViewShowParameterTypes = listOf(
@@ -52,8 +54,42 @@ internal val gboardNothingLookPatch = bytecodePatch(
 
     execute {
         hookTopRoundedKeyboardOutline()
+        hookSoftKeyboardView()
+        hookAccessPointsBar()
         hookSoftKeyViewPressed()
         hookBasicPopupViewShow()
+    }
+}
+
+private fun BytecodePatchContext.hookSoftKeyboardView() {
+    val keyboardViewClass = mutableClassDefByOrNull(SOFT_KEYBOARD_VIEW) ?: return
+    val call = RuntimeCallId.NOTHING_LOOK_RUNTIME_ON_KEYBOARD_VIEW
+    val superclass = keyboardViewClass.superclass ?: "Landroid/widget/FrameLayout;"
+    keyboardViewClass.addHelperMethodIfMissing(
+        name = "onAttachedToWindow",
+        parameterTypes = emptyList(),
+        returnType = "V",
+        accessFlags = AccessFlags.PROTECTED.value,
+        registerCount = 1,
+        body = """
+            invoke-super {p0}, $superclass->onAttachedToWindow()V
+            ${RuntimeCallEmitter.invoke(call, "p0")}
+            return-void
+        """.trimIndent(),
+    )
+}
+
+private fun BytecodePatchContext.hookAccessPointsBar() {
+    val call = RuntimeCallId.NOTHING_LOOK_RUNTIME_ON_KEYBOARD_VIEW
+    val reference = RuntimeAbiCatalog.abi(call).reference
+    listOf(
+        GboardMethodTarget(ACCESS_POINTS_BAR, "onFinishInflate", emptyList(), "V"),
+        GboardMethodTarget(ACCESS_POINTS_BAR, "onVisibilityChanged", listOf("Landroid/view/View;", "I"), "V"),
+    ).forEach { target ->
+        val method = findMutableMethodOrNull(target) ?: return@forEach
+        val implementation = method.implementation ?: return@forEach
+        if (implementation.instructions.any { it.isMethodReference(reference) }) return@forEach
+        method.addInstructions(0, RuntimeCallEmitter.invoke(call, "p0"))
     }
 }
 

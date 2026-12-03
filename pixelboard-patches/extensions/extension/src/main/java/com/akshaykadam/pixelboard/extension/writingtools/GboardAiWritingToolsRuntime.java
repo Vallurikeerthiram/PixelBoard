@@ -5,6 +5,7 @@ import android.util.Log;
 
 import com.akshaykadam.pixelboard.extension.settings.GboardEmojiSettings;
 import com.akshaykadam.pixelboard.extension.settings.GboardGoogleSansSettings;
+import com.akshaykadam.pixelboard.extension.settings.GboardNothingThemeSettings;
 import com.akshaykadam.pixelboard.extension.settings.GboardRoundedKeysSettings;
 import com.akshaykadam.pixelboard.extension.settings.GboardUndoSettings;
 import java.lang.reflect.Field;
@@ -675,6 +676,12 @@ public final class GboardAiWritingToolsRuntime {
             if (FLAG_ENABLE_EMOJI_FREQUENT_RECENT_SWITCH_OPTION.equals(flagName)
                     && originalResult instanceof Boolean) {
                 return Boolean.FALSE;
+            }
+            if (("top_rounded_keyboard".equals(flagName)
+                    || "always_top_rounded_keyboard_for_debug".equals(flagName))
+                    && originalResult instanceof Boolean
+                    && GboardNothingThemeSettings.isEnabled(context)) {
+                return Boolean.TRUE;
             }
             if (GboardRoundedKeysSettings.isRoundedKeyPhenotypeFlag(flagName)
                     && originalResult instanceof Boolean) {
