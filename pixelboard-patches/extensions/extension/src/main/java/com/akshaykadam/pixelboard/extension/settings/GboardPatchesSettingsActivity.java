@@ -81,6 +81,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.VideoView;
 import com.akshaykadam.pixelboard.extension.advancedvoice.GboardAdvancedVoiceSettings;
+import com.akshaykadam.pixelboard.extension.calculator.GboardCalculatorSettings;
 import com.akshaykadam.pixelboard.extension.rambler.GboardRamblerSettings;
 import com.akshaykadam.pixelboard.extension.writingtools.GboardAiWritingToolsSettings;
 import java.io.File;
@@ -3138,6 +3139,8 @@ public final class GboardPatchesSettingsActivity extends Activity
                 || GboardAdvancedVoiceSettings.readEnabled(voicePrefs);
         boolean ramblerEnabled = GboardRamblerSettings.isRamblerEnabled(context);
         boolean verbatimModeEnabled = GboardRamblerSettings.isVerbatimModeEnabled(context);
+        boolean simpleCalculatorEnabled =
+                GboardCalculatorSettings.readEnabled(context);
         boolean roundedKeysEnabled = patchesPrefs == null
                 || GboardRoundedKeysSettings.readEnabled(patchesPrefs);
         boolean frequentEmojisEnabled = patchesPrefs != null
@@ -3213,6 +3216,15 @@ public final class GboardPatchesSettingsActivity extends Activity
 
         List<GboardPatchesSettingsContract.Row> uiRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
+
+        uiRows.add(new GboardPatchesSettingsContract.ToggleRow(
+                GboardSettingsText.get(context, R.string.gboard_patches_calculator_enable_title),
+                GboardSettingsText.get(context, R.string.gboard_patches_calculator_enable_summary),
+                true,
+                simpleCalculatorEnabled,
+                value -> {
+                    GboardCalculatorSettings.writeEnabled(context, value);
+                }));
 
         uiRows.add(new GboardPatchesSettingsContract.ToggleRow(
                 GboardSettingsText.get(context, R.string.gboard_patches_rounded_keys_enabled_title),
