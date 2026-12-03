@@ -3203,6 +3203,14 @@ public final class GboardPatchesSettingsActivity extends Activity
                 verbatimModeEnabled,
                 value -> GboardRamblerSettings.writeVerbatimModeEnabled(context, value)));
 
+        GboardPatchesSettingsContract.Row micTapRow =
+                com.akshaykadam.pixelboard.extension.advancedvoice.GboardAdvancedVoiceSettingsFeature
+                        .micTapRow(this, context, patchesPrefs, advancedVoiceEnabled,
+                                this::renderCurrentScreenSafely);
+        if (micTapRow != null) {
+            ramblerRows.add(micTapRow);
+        }
+
         List<GboardPatchesSettingsContract.Row> uiRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
 
