@@ -2,8 +2,8 @@
  * NothingBoard / PixelBoard - Nothing OS 5 Keyboard Look Runtime
  *
  * Applies Nothing OS 5 (Android 17) translucent dark/light glass surface,
- * subtle Nothing white keycaps with white wavy tap ripple, Nothing Red (#D71921)
- * Enter/Search & Mic accents, and uniform InsetDrawable keycap geometry.
+ * borderless floating keys (no keycap boxes) with subtle Nothing white wavy tap ripple,
+ * and Nothing Red (#D71921) Enter/Search & Mic accents.
  *
  * Licensed under the GNU General Public License v3.0 (GPLv3)
  */
@@ -31,34 +31,30 @@ import android.widget.TextView;
 import com.akshaykadam.pixelboard.extension.settings.GboardNothingThemeSettings;
 
 /**
- * Runtime hooks for Nothing OS 5 translucent keyboard surface, uniform keycaps, and wavy white tap motion.
+ * Runtime hooks for Nothing OS 5 translucent borderless keyboard surface and wavy white tap motion.
  */
 public final class GboardNothingLookRuntime {
     public static final int NOTHING_RED = Color.parseColor("#D71921");
     public static final int NOTHING_BLACK = Color.parseColor("#000000");
 
     // Translucent Nothing OS 5 glass surfaces
-    private static final int NOTHING_GLASS_DARK = Color.parseColor("#E608080A");
-    private static final int NOTHING_GLASS_LIGHT = Color.parseColor("#E8F4F4F4");
+    private static final int NOTHING_GLASS_DARK = Color.parseColor("#D908080A");
+    private static final int NOTHING_GLASS_LIGHT = Color.parseColor("#DCF4F4F4");
 
-    // Subtle Nothing white keycap fills & hairline strokes
-    private static final int KEY_FILL_DARK = Color.parseColor("#16FFFFFF");
-    private static final int KEY_STROKE_DARK = Color.parseColor("#24FFFFFF");
-    private static final int KEY_FILL_LIGHT = Color.parseColor("#B8FFFFFF");
-    private static final int KEY_STROKE_LIGHT = Color.parseColor("#1F000000");
+    // Subtle Nothing white wavy ripple on tap (no resting keycap box)
+    private static final int RIPPLE_WHITE_DARK = Color.parseColor("#30FFFFFF");
+    private static final int RIPPLE_SUBTLE_LIGHT = Color.parseColor("#20000000");
 
-    // Subtle Nothing white wavy ripple on tap (replaces red ripple)
-    private static final int RIPPLE_WHITE_DARK = Color.parseColor("#38FFFFFF");
-    private static final int RIPPLE_SUBTLE_LIGHT = Color.parseColor("#22000000");
-
-    private static final int TOOLBAR_PILL_DARK = Color.parseColor("#1AFFFFFF");
+    private static final int TOOLBAR_PILL_DARK = Color.parseColor("#18FFFFFF");
     private static final int TOOLBAR_PILL_LIGHT = Color.parseColor("#CCFFFFFF");
+    private static final int TOOLBAR_STROKE_DARK = Color.parseColor("#26FFFFFF");
+    private static final int TOOLBAR_STROKE_LIGHT = Color.parseColor("#1F000000");
 
     private static final float KEY_PRESSED_SCALE = 0.945f;
     private static final long KEY_PRESS_DURATION_MS = 50L;
     private static final long KEY_RELEASE_DURATION_MS = 135L;
     private static final float TOP_CORNER_RADIUS_DP = 22f;
-    private static final float KEY_CORNER_RADIUS_DP = 11f;
+    private static final float KEY_CORNER_RADIUS_DP = 12f;
 
     private static final DecelerateInterpolator PRESS_INTERPOLATOR = new DecelerateInterpolator(1.5f);
     private static final OvershootInterpolator RELEASE_INTERPOLATOR = new OvershootInterpolator(1.65f);
@@ -203,10 +199,8 @@ public final class GboardNothingLookRuntime {
         if (className.endsWith("SoftKeyView")) {
             if (isActionEnterKey(label)) {
                 applyNothingRedKeycap(view, context);
-            } else if (!isSpacebarKey(label)) {
-                applyNothingKeycap(view, context, night);
             } else {
-                applyNothingSpacebar(view, context, night);
+                applyBorderlessKey(view, context, night);
             }
             return;
         }
@@ -228,89 +222,82 @@ public final class GboardNothingLookRuntime {
                 || label.contains("action");
     }
 
-    private static boolean isSpacebarKey(String label) {
-        return label.equals("space") || label.contains("spacebar") || label.equals("english");
-    }
-
     private static void applyNothingRedOval(View view, Context context) {
+        int padL = view.getPaddingLeft();
+        int padT = view.getPaddingTop();
+        int padR = view.getPaddingRight();
+        int padB = view.getPaddingBottom();
         float density = context.getResources().getDisplayMetrics().density;
         GradientDrawable pill = new GradientDrawable();
         pill.setShape(GradientDrawable.OVAL);
         pill.setColor(NOTHING_RED);
         pill.setStroke(Math.max(1, Math.round(density)), Color.argb(48, 255, 255, 255));
-        setKeycapDrawable(view, pill, RIPPLE_WHITE_DARK);
+        setRipple(view, pill, pill, RIPPLE_WHITE_DARK);
+        view.setPadding(padL, padT, padR, padB);
         tintChildContent(view, Color.WHITE);
     }
 
     private static void applyNothingMonochromeOval(View view, Context context, boolean night) {
+        int padL = view.getPaddingLeft();
+        int padT = view.getPaddingTop();
+        int padR = view.getPaddingRight();
+        int padB = view.getPaddingBottom();
         float density = context.getResources().getDisplayMetrics().density;
         GradientDrawable pill = new GradientDrawable();
         pill.setShape(GradientDrawable.OVAL);
         pill.setColor(night ? TOOLBAR_PILL_DARK : TOOLBAR_PILL_LIGHT);
         pill.setStroke(Math.max(1, Math.round(density * 0.75f)),
-                night ? KEY_STROKE_DARK : KEY_STROKE_LIGHT);
-        setKeycapDrawable(view, pill, night ? RIPPLE_WHITE_DARK : RIPPLE_SUBTLE_LIGHT);
+                night ? TOOLBAR_STROKE_DARK : TOOLBAR_STROKE_LIGHT);
+        setRipple(view, pill, pill, night ? RIPPLE_WHITE_DARK : RIPPLE_SUBTLE_LIGHT);
+        view.setPadding(padL, padT, padR, padB);
         tintChildContent(view, night ? Color.WHITE : NOTHING_BLACK);
     }
 
     private static void applyNothingRedKeycap(View view, Context context) {
+        int padL = view.getPaddingLeft();
+        int padT = view.getPaddingTop();
+        int padR = view.getPaddingRight();
+        int padB = view.getPaddingBottom();
         float density = context.getResources().getDisplayMetrics().density;
         GradientDrawable keyBg = new GradientDrawable();
         keyBg.setShape(GradientDrawable.RECTANGLE);
         keyBg.setCornerRadius(KEY_CORNER_RADIUS_DP * density);
         keyBg.setColor(NOTHING_RED);
+        Drawable inset = wrapWithInsets(keyBg, padL, padT, padR, padB);
         clearInnerChildBackgrounds(view);
-        setKeycapDrawable(view, wrapWithViewInsets(view, keyBg), RIPPLE_WHITE_DARK);
+        setRipple(view, inset, inset, RIPPLE_WHITE_DARK);
+        view.setPadding(padL, padT, padR, padB);
         tintChildContent(view, Color.WHITE);
     }
 
-    private static void applyNothingSpacebar(View view, Context context, boolean night) {
-        float density = context.getResources().getDisplayMetrics().density;
-        GradientDrawable keyBg = new GradientDrawable();
-        keyBg.setShape(GradientDrawable.RECTANGLE);
-        keyBg.setCornerRadius(KEY_CORNER_RADIUS_DP * density);
-        keyBg.setColor(night ? KEY_FILL_DARK : KEY_FILL_LIGHT);
-        keyBg.setStroke(Math.max(1, Math.round(density * 0.75f)),
-                night ? KEY_STROKE_DARK : KEY_STROKE_LIGHT);
-        clearInnerChildBackgrounds(view);
-        setKeycapDrawable(view, wrapWithViewInsets(view, keyBg),
-                night ? RIPPLE_WHITE_DARK : RIPPLE_SUBTLE_LIGHT);
-        tintChildContent(view, night ? Color.WHITE : NOTHING_BLACK);
-    }
-
-    private static void applyNothingKeycap(View view, Context context, boolean night) {
-        float density = context.getResources().getDisplayMetrics().density;
-        GradientDrawable keyBg = new GradientDrawable();
-        keyBg.setShape(GradientDrawable.RECTANGLE);
-        keyBg.setCornerRadius(KEY_CORNER_RADIUS_DP * density);
-        keyBg.setColor(night ? KEY_FILL_DARK : KEY_FILL_LIGHT);
-        keyBg.setStroke(Math.max(1, Math.round(density * 0.75f)),
-                night ? KEY_STROKE_DARK : KEY_STROKE_LIGHT);
-        clearInnerChildBackgrounds(view);
-        setKeycapDrawable(view, wrapWithViewInsets(view, keyBg),
-                night ? RIPPLE_WHITE_DARK : RIPPLE_SUBTLE_LIGHT);
-        tintChildContent(view, night ? Color.WHITE : NOTHING_BLACK);
-    }
-
     /**
-     * Preserves SoftKeyView's edge padding (used on A, L, Shift, Backspace, Enter/Search)
-     * so every keycap pill stays uniform in size instead of stretching to the screen edge.
+     * Removes all resting keycap boxes/borders while preserving exact SoftKeyView padding
+     * so every row (QWERTY / ASDF / ZXCV) stays perfectly aligned, with a subtle white wavy ripple on tap.
      */
-    private static Drawable wrapWithViewInsets(View view, Drawable content) {
+    private static void applyBorderlessKey(View view, Context context, boolean night) {
         int padL = view.getPaddingLeft();
         int padT = view.getPaddingTop();
         int padR = view.getPaddingRight();
         int padB = view.getPaddingBottom();
+        float density = context.getResources().getDisplayMetrics().density;
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.RECTANGLE);
+        mask.setCornerRadius(KEY_CORNER_RADIUS_DP * density);
+        mask.setColor(Color.WHITE);
+        Drawable insetMask = wrapWithInsets(mask, padL, padT, padR, padB);
+        clearInnerChildBackgrounds(view);
+        setRipple(view, null, insetMask, night ? RIPPLE_WHITE_DARK : RIPPLE_SUBTLE_LIGHT);
+        view.setPadding(padL, padT, padR, padB);
+        tintChildContent(view, night ? Color.WHITE : NOTHING_BLACK);
+    }
+
+    private static Drawable wrapWithInsets(Drawable content, int padL, int padT, int padR, int padB) {
         if (padL == 0 && padT == 0 && padR == 0 && padB == 0) {
             return content;
         }
         return new InsetDrawable(content, padL, padT, padR, padB);
     }
 
-    /**
-     * Clears any inner grey pill background inside SoftKeyView (such as on Search/Enter)
-     * so our Nothing pill renders cleanly without a double-layered box.
-     */
     private static void clearInnerChildBackgrounds(View view) {
         if (!(view instanceof ViewGroup)) {
             return;
@@ -318,18 +305,26 @@ public final class GboardNothingLookRuntime {
         ViewGroup group = (ViewGroup) view;
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (child != null && child.getBackground() != null) {
-                child.setBackground(null);
+            if (child != null) {
+                int cPadL = child.getPaddingLeft();
+                int cPadT = child.getPaddingTop();
+                int cPadR = child.getPaddingRight();
+                int cPadB = child.getPaddingBottom();
+                if (child.getBackground() != null) {
+                    child.setBackground(null);
+                    child.setPadding(cPadL, cPadT, cPadR, cPadB);
+                }
+                clearInnerChildBackgrounds(child);
             }
         }
     }
 
-    private static void setKeycapDrawable(View view, Drawable content, int rippleColor) {
+    private static void setRipple(View view, Drawable content, Drawable mask, int rippleColor) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             view.setBackground(new RippleDrawable(
                     ColorStateList.valueOf(rippleColor),
                     content,
-                    content));
+                    mask));
         } else {
             view.setBackground(content);
         }
