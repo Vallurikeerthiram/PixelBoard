@@ -1603,15 +1603,20 @@ public final class GboardPatchesSettingsActivity extends Activity
         }
         Window window = getWindow();
         window.setBackgroundDrawable(new ColorDrawable(palette.windowBackground));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false);
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false);
             WindowInsetsController controller = window.getInsetsController();
             if (controller != null) {
                 boolean nightMode = (getResources().getConfiguration().uiMode
                         & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                int appearanceMask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
                 controller.setSystemBarsAppearance(
-                        nightMode ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS);
+                        nightMode ? 0 : appearanceMask,
+                        appearanceMask);
             }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -3144,6 +3149,8 @@ public final class GboardPatchesSettingsActivity extends Activity
                 GboardCalculatorSettings.readEnabled(context);
         boolean roundedKeysEnabled = patchesPrefs == null
                 || GboardRoundedKeysSettings.readEnabled(patchesPrefs);
+        boolean nothingOs5ThemeEnabled = patchesPrefs == null
+                || GboardNothingThemeSettings.readEnabled(patchesPrefs);
         boolean frequentEmojisEnabled = patchesPrefs != null
                 && GboardEmojiSettings.readFrequentEmojisEnabled(patchesPrefs);
         boolean skipDuplicateLanguagePairs = patchesPrefs != null
@@ -3217,6 +3224,19 @@ public final class GboardPatchesSettingsActivity extends Activity
 
         List<GboardPatchesSettingsContract.Row> uiRows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
+
+        uiRows.add(new GboardPatchesSettingsContract.ToggleRow(
+                GboardSettingsText.get(context, R.string.gboard_patches_nothing_os5_theme_title),
+                GboardSettingsText.get(context, R.string.gboard_patches_nothing_os5_theme_summary),
+                true,
+                nothingOs5ThemeEnabled,
+                value -> {
+                    if (patchesPrefs != null) {
+                        GboardNothingThemeSettings.writeEnabled(patchesPrefs, value);
+                        palette = Palette.forContext(this, getResources().getConfiguration());
+                        recreate();
+                    }
+                }));
 
         uiRows.add(new GboardPatchesSettingsContract.ToggleRow(
                 GboardSettingsText.get(context, R.string.gboard_patches_calculator_enable_title),
@@ -5217,6 +5237,46 @@ public final class GboardPatchesSettingsActivity extends Activity
                     accent, surfaceAlt, textSecondary, surfaceAlt);
         }
 
+        private static Palette nothingOs5Palette(boolean nightMode) {
+            int nothingRed = Color.parseColor("#D71921");
+            if (nightMode) {
+                return new Palette(
+                        Color.parseColor("#000000"),
+                        Color.parseColor("#0D0D0D"),
+                        Color.parseColor("#171717"),
+                        Color.parseColor("#2A2A2A"),
+                        Color.parseColor("#171717"),
+                        Color.parseColor("#2B1012"),
+                        Color.parseColor("#0D0D0D"),
+                        Color.parseColor("#FFFFFF"),
+                        Color.parseColor("#9E9E9E"),
+                        Color.parseColor("#555555"),
+                        nothingRed,
+                        Color.parseColor("#24D71921"),
+                        Color.parseColor("#FFFFFF"),
+                        Color.parseColor("#262626"),
+                        Color.parseColor("#8A8A8A"),
+                        Color.parseColor("#171717"));
+            }
+            return new Palette(
+                    Color.parseColor("#F4F4F4"),
+                    Color.parseColor("#FFFFFF"),
+                    Color.parseColor("#EBEBEB"),
+                    Color.parseColor("#E0E0E0"),
+                    Color.parseColor("#ECECEC"),
+                    Color.parseColor("#FBE9E7"),
+                    Color.parseColor("#FFFFFF"),
+                    Color.parseColor("#0A0A0A"),
+                    Color.parseColor("#5C5C5C"),
+                    Color.parseColor("#A3A3A3"),
+                    nothingRed,
+                    Color.parseColor("#1AD71921"),
+                    Color.parseColor("#FFFFFF"),
+                    Color.parseColor("#D4D4D4"),
+                    Color.parseColor("#737373"),
+                    Color.parseColor("#E6E6E6"));
+        }
+
         static Palette forConfiguration(Configuration configuration) {
             return forContext(null, configuration);
         }
@@ -5224,6 +5284,10 @@ public final class GboardPatchesSettingsActivity extends Activity
         static Palette forContext(Context context, Configuration configuration) {
             boolean nightMode = (configuration.uiMode & Configuration.UI_MODE_NIGHT_MASK)
                     == Configuration.UI_MODE_NIGHT_YES;
+
+            if (context == null || GboardNothingThemeSettings.isEnabled(context)) {
+                return nothingOs5Palette(nightMode);
+            }
 
             if (context != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 try {

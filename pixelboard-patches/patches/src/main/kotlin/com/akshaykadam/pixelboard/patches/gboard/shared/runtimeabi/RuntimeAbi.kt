@@ -63,6 +63,9 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     PHENOTYPE_RUNTIME_APPLY_BASELINE_FLAG_VALUE("Lcom/akshaykadam/pixelboard/extension/phenotype/GboardPhenotypeRuntime;->applyBaselineFlagValue(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
     CUSTOM_STICKERS_INTERCEPT_COMMIT_CONTENT("Lcom/akshaykadam/pixelboard/extension/stickers/GboardCustomStickerRuntime;->interceptCommitContent(Landroid/view/inputmethod/InputContentInfo;)Landroid/view/inputmethod/InputContentInfo;"),
     CUSTOM_STICKERS_ON_ACCESS_POINTS_BAR_CHANGED("Lcom/akshaykadam/pixelboard/extension/stickers/GboardCustomStickerRuntime;->onAccessPointsBarChanged(Landroid/view/View;)V"),
+    NOTHING_LOOK_RUNTIME_ON_KEYBOARD_VIEW("Lcom/akshaykadam/pixelboard/extension/keyboard/GboardNothingLookRuntime;->onKeyboardView(Landroid/view/View;)V"),
+    NOTHING_LOOK_RUNTIME_ON_SOFT_KEY_PRESSED("Lcom/akshaykadam/pixelboard/extension/keyboard/GboardNothingLookRuntime;->onSoftKeyPressed(Landroid/view/View;Z)V"),
+    NOTHING_LOOK_RUNTIME_ON_POPUP_VIEW("Lcom/akshaykadam/pixelboard/extension/keyboard/GboardNothingLookRuntime;->onPopupViewShown(Landroid/view/View;)V"),
 }
 
 internal data class RuntimeAbi(

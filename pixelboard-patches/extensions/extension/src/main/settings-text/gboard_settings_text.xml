@@ -1427,4 +1427,10 @@
         <translation locale="en">Drag the corners or the frame to crop</translation>
         <translation locale="it">Trascina gli angoli o il riquadro per ritagliare</translation>
     </string>
+    <string name="gboard_patches_nothing_os5_theme_title">
+        <translation locale="en">Nothing OS 5 aesthetics</translation>
+    </string>
+    <string name="gboard_patches_nothing_os5_theme_summary">
+        <translation locale="en">Monochrome AMOLED black surface, Nothing Red (#D71921) mic &amp; accents, rounded top corners, and tactile key spring for Android 17.</translation>
+    </string>
 </settings-text>
