@@ -254,25 +254,34 @@ val generateSettingsText = tasks.register("generateSettingsText") {
             appendLine("        return null;")
             appendLine("    }")
             appendLine()
+            val localeList = declaredLocales.toList()
             appendLine("    private static Map<String, Map<Integer, String>> createCatalogs() {")
             appendLine("        Map<String, Map<Integer, String>> catalogs = new HashMap<String, Map<Integer, String>>();")
-            declaredLocales.forEach { locale ->
-                appendLine("        {")
-                appendLine("            Map<Integer, String> map = new HashMap<Integer, String>();")
+            localeList.forEachIndexed { index, locale ->
+                append("        catalogs.put(\"")
+                append(locale)
+                append("\", createCatalog_")
+                append(index)
+                appendLine("());")
+            }
+            appendLine("        return catalogs;")
+            appendLine("    }")
+            localeList.forEachIndexed { index, locale ->
+                appendLine()
+                append("    private static Map<Integer, String> createCatalog_")
+                append(index)
+                appendLine("() {")
+                appendLine("        Map<Integer, String> map = new HashMap<Integer, String>();")
                 stringEntries.forEach { entry ->
-                    append("            map.put(R.string.")
+                    append("        map.put(R.string.")
                     append(entry.name)
                     append(", \"")
                     append(escapeJavaString(entry.translations.getValue(locale)))
                     appendLine("\");")
                 }
-                append("            catalogs.put(\"")
-                append(locale)
-                appendLine("\", map);")
-                appendLine("        }")
+                appendLine("        return map;")
+                appendLine("    }")
             }
-            appendLine("        return catalogs;")
-            appendLine("    }")
             appendLine("}")
         })
     }
