@@ -169,7 +169,10 @@ PY
     -r="$BUILD_STAGE/patching-result.json" \
     "$INPUT_APK"
 
-python3 tools/sanitize_apk_resources.py "$BUILD_STAGE/PixelBoard.apk" "$INPUT_APK" "$KEYSTORE_PATH"
+# Windows often only has "python" (python3 may be the Microsoft Store stub)
+PYTHON_BIN=python3
+"$PYTHON_BIN" --version >/dev/null 2>&1 || PYTHON_BIN=python
+PYTHONUTF8=1 "$PYTHON_BIN" tools/sanitize_apk_resources.py "$BUILD_STAGE/PixelBoard.apk" "$INPUT_APK" "$KEYSTORE_PATH"
 mv "$BUILD_STAGE/PixelBoard.apk" output/PixelBoard.apk
 mv "$BUILD_STAGE/patching-result.json" output/patching-result.json
 

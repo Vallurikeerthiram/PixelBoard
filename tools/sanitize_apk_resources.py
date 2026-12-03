@@ -16,24 +16,23 @@ import zipfile
 import subprocess
 
 def find_sdk_tool(tool_name):
-    # Check environment variables
-    for env_var in ['ANDROID_HOME', 'ANDROID_SDK_ROOT']:
-        val = os.environ.get(env_var)
-        if val:
-            candidates = sorted(glob.glob(os.path.join(val, 'build-tools', '*', tool_name)), reverse=True)
+    # Windows ships the build tools as .exe / .bat
+    names = [tool_name, tool_name + '.exe', tool_name + '.bat']
+    sdk_roots = [os.environ.get(v) for v in ['ANDROID_HOME', 'ANDROID_SDK_ROOT']]
+    # Default macOS and Windows SDK locations
+    sdk_roots.append(os.path.expanduser('~/Library/Android/sdk'))
+    if os.environ.get('LOCALAPPDATA'):
+        sdk_roots.append(os.path.join(os.environ['LOCALAPPDATA'], 'Android', 'Sdk'))
+    for root in filter(None, sdk_roots):
+        for name in names:
+            candidates = sorted(glob.glob(os.path.join(root, 'build-tools', '*', name)), reverse=True)
             if candidates:
                 return candidates[0]
 
-    # Check default macOS path
-    default_path = os.path.expanduser('~/Library/Android/sdk/build-tools')
-    candidates = sorted(glob.glob(os.path.join(default_path, '*', tool_name)), reverse=True)
-    if candidates:
-        return candidates[0]
-
-    # Check which
-    which_path = shutil.which(tool_name)
-    if which_path:
-        return which_path
+    for name in names:
+        which_path = shutil.which(name)
+        if which_path:
+            return which_path
 
     return None
 
