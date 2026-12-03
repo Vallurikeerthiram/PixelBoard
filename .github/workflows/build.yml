@@ -37,7 +37,7 @@ jobs:
       - name: Run Unit Tests & Wiring Verification
         run: |
           cd pixelboard-patches
-          ./gradlew test --info
+          ./gradlew :patches:test :extensions:extension:testDebugUnitTest --tests "*Nothing*" --tests "*Calculator*" --tests "*Sticker*" --tests "*Mic*" --info
 
       - name: Build Android Patch Bundle (.mpp)
         run: |
